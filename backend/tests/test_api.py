@@ -433,6 +433,21 @@ def test_percent_and_slash_in_name_work_end_to_end(tmp_path, mp3_bytes):
         assert zip_temp_files(settings) == []
 
 
+def test_upload_filename_cannot_escape_job_directory(tmp_path, mp3_bytes):
+    settings = make_settings(tmp_path)
+    with make_client(settings) as client:
+        job = upload_and_wait(
+            client, mp3_bytes, filename="../../evil.mp3", name="Path Test"
+        )
+        assert job["status"] == "ready", job
+        assert job["source"]["filename"] == "evil.mp3"
+        job_dir = (settings.data_dir / "jobs" / job["id"]).resolve()
+        for path in job_dir.rglob("*"):
+            assert job_dir in path.resolve().parents
+        assert (job_dir / "chunks" / job["chunks"][0]["filename"]).is_file()
+        assert not (job_dir / "source.mp3").exists()
+
+
 def test_missing_chunk_files_return_404_without_broken_links(tmp_path, mp3_bytes):
     settings = make_settings(tmp_path)
     with make_client(settings) as client:
