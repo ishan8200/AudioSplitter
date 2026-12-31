@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: audiosplitter-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: MAX_UPLOAD_MB
+        value: "400"
+      - key: JOB_TTL_MINUTES
+        value: "30"
+      - key: MAX_QUEUED_JOBS
+        value: "3"
+      - key: UPLOAD_RATE_LIMIT
+        value: "5"
+      - key: UPLOAD_RATE_WINDOW_MINUTES
+        value: "10"
